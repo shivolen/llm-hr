@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+langdetect
+transformers
+torch
+spacy
+sentencepiece
+streamlit
+python-docx
+pdfplumber
+# pytesseract
+# layoutparser
