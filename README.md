@@ -1,8 +1,6 @@
 ## HR Multilingual Information Extraction (LLM-HR)
 
-FastAPI + Transformers + Streamlit project for extracting key HR information (name, email, phone, onboarding ID, dates, etc.) from **multilingual documents** (English, Hindi, Spanish, French, mixed text) in **.txt / .pdf / .docx** formats.
-
-The backend uses translation and NER models to normalize everything to English, and the Streamlit UI makes it easy to demo and explore results.
+FastAPI + Transformers + Streamlit project for extracting key HR information (name, email, phone, onboarding ID, dates, etc.) from **multilingual documents** in **.txt / .pdf / .docx** formats. The backend detects language, translates non‑English content to English, and runs NER with regex/heuristic fallbacks. The Streamlit UI provides an interactive demo; the FastAPI app exposes JSON APIs.
 
 ---
 

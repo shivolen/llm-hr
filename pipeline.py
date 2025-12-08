@@ -16,6 +16,25 @@ DATE_RE = re.compile(r'(\d{4}-\d{2}-\d{2})|(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})')
 _translation = {}
 _ner = None
 
+
+def _guess_name(text: str):
+    """
+    Heuristic fallback for names when NER is unavailable.
+    Looks at the first few non-empty lines for 1-4 word capitalized strings without digits/@.
+    """
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    for line in lines[:5]:
+        if any(ch.isdigit() for ch in line) or '@' in line:
+            continue
+        words = line.split()
+        if not (1 <= len(words) <= 4):
+            continue
+        if any(w.lower() in ('email', 'phone', 'onboarding', 'id', 'start', 'date', 'role') for w in words):
+            continue
+        if any(w[:1].isalpha() and w[:1].isupper() for w in words):
+            return line
+    return None
+
 def load_translation_model():
     if _translation.get('model'):
         return
@@ -57,6 +76,9 @@ def run_ner(text):
         phones = PHONE_RE.findall(text)
         phones = [''.join(p) for p in phones]
         entities = []
+        guessed_name = _guess_name(text)
+        if guessed_name:
+            entities.append({'entity_group':'PER','word':guessed_name})
         for e in emails:
             entities.append({'entity_group':'EMAIL','word':e})
         for p in phones:
@@ -78,6 +100,10 @@ def extract_fields(text, ner_entities):
         if label.upper() in ['PHONE'] and 'phone' not in fields:
             fields['phone'] = {'value': word, 'confidence':0.95}
     # regex fallbacks
+    if 'name' not in fields:
+        guessed = _guess_name(text)
+        if guessed:
+            fields['name'] = {'value': guessed, 'confidence':0.6}
     m = EMAIL_RE.search(text)
     if m and 'email' not in fields:
         fields['email'] = {'value': m.group(0), 'confidence':0.99}
